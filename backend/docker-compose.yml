@@ -1,0 +1,104 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: saas_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: saas_clube_db
+      MYSQL_USER: saas_user
+      MYSQL_PASSWORD: saas_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin" ,"ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: saas_redis
+    ports:
+      - "6379:6379"
+
+  auth:
+    build: .
+    container_name: saas_auth
+    command: uvicorn services.auth_service.main:app --host 0.0.0.0 --port 8000
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      - DB_USER=saas_user
+      - DB_PASSWORD=saas_password
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_NAME=saas_clube_db
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+
+  member:
+    build: .
+    container_name: saas_member
+    command: uvicorn services.member_service.main:app --host 0.0.0.0 --port 8000
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      - DB_USER=saas_user
+      - DB_PASSWORD=saas_password
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_NAME=saas_clube_db
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+
+  billing:
+    build: .
+    container_name: saas_billing
+    command: uvicorn services.billing_service.main:app --host 0.0.0.0 --port 8000
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      - DB_USER=saas_user
+      - DB_PASSWORD=saas_password
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_NAME=saas_clube_db
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+
+  frontend:
+    build: ../frontend
+    container_name: saas_frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ../frontend:/app
+      - /app/node_modules
+
+  gateway:
+    image: nginx:alpine
+    container_name: saas_gateway
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+      - auth
+      - member
+      - billing
+      - frontend
+
+volumes:
+  mysql_data:

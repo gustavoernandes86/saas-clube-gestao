@@ -1,0 +1,30 @@
+# Dependency directories
+node_modules/
+__pycache__/
+*.py[cod]
+*$py.class
+env/
+venv/
+.env
+
+# Build outputs
+dist/
+dist-ssr/
+*.local
+
+# IDEs and Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Docker
+.docker/
+
+# Backend specific
+backend/shared/__pycache__/
+backend/services/*/__pycache__/
