@@ -64,4 +64,4 @@ O **ClubeGestão** é uma plataforma SaaS (Software as a Service) modular desenv
 Este projeto foi desenvolvido como uma solução robusta para gestão associativa. Sinta-se à vontade para abrir Issues ou enviar Pull Requests.
 
 ---
-**Desenvolvido com ❤️ por Gustavo Ernandes**
+**Desenvolvido por Gustavo Ernandes**
